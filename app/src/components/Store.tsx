@@ -7,6 +7,8 @@ import {Film} from './Film'
 import {Honey,Basket,Notes,Pantry} from './Shopping'
 type Offer={title:string,message:string,product:number,version:number}
 const key='morningearth-honey-v2'
+const staticPreview=import.meta.env.MODE==='pages'
+const previewPrices=[300,500,1000]
 export function Store({product=-1}:{product?:number}){
  const {l,change}=useLanguage()
  return <Lang.Provider value={l}><Shell product={product} lang={l} switchTo={change}/></Lang.Provider>
@@ -20,6 +22,7 @@ function Shell({product,lang,switchTo}:{product:number,lang:number,switchTo:(n:n
  useEffect(()=>{
   try{setBag(readBag(localStorage.getItem(key)))}catch{}
   init(true)
+  if(staticPreview){price(previewPrices);return}
   let alive=true
   async function sync(){
    try{
@@ -52,6 +55,7 @@ function Shell({product,lang,switchTo}:{product:number,lang:number,switchTo:(n:n
  <select className="lang" aria-label="Language" value={lang} onChange={e=>switchTo(Number(e.target.value))}><option value="0">EN</option><option value="1">తెలుగు</option><option value="2">हिन्दी</option></select>
  <button className="cart" onClick={()=>show('cart')} aria-label={t('Cart','కార్ట్','कार्ट')+' '+bag.reduce((n,q)=>n+q,0)}><svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" strokeWidth="1.6"><path d="M4 7h16l1 14H3L4 7ZM8 10V6a4 4 0 0 1 8 0v4"/></svg><span>{t('Cart','కార్ట్','कार्ट')}</span>{bag.reduce((n,q)=>n+q,0)}</button>
  <button className="menu" aria-label="Open menu" onClick={()=>show('menu')}><svg viewBox="0 0 28 24" width="26" height="24" stroke="currentColor" strokeWidth="1.8"><path d="M1 8h26M1 16h26"/></svg></button></header>
+ {staticPreview&&<div className="previewNotice">Storefront preview · Prices shown are sample prices. Confirm your order on WhatsApp.</div>}
  <main>{home?<Morning/>:product===6?<Benefits/>:<Film i={product}/>}
  {product<=0&&(prices?<Honey detail={!home} prices={prices} add={(i,n)=>{change(i,bag[i]+n);show('cart')}}/>: <div id="honey">{waiting}</div>)}
  {home&&<Pantry/>}{product<=0&&<Notes/>}</main>
