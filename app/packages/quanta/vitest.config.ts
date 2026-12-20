@@ -1,6 +1,5 @@
 import { defineConfig } from 'vitest/config'
 import { fileURLToPath } from 'node:url'
-import svgr from 'vite-plugin-svgr'
 
 const iconsShim = fileURLToPath(new URL('../../src/lib/quanta-material-icons.ts', import.meta.url))
 
@@ -22,7 +21,19 @@ export default defineConfig({
         },
       },
       {
-        plugins: [svgr({ svgrOptions: { icon: true, svgProps: { fill: 'currentColor' } } })],
+        // Component tests need an SVG element, without coupling the test runner
+        // to the app's SVGR/Vite version. Production uses the real glyphs.
+        plugins: [{
+          name: 'test-svg-components',
+          enforce: 'pre',
+          resolveId(id) {
+            if (id.startsWith('@material-symbols/') && id.endsWith('.svg?react')) return '\0test-svg-component'
+          },
+          load(id) {
+            if (id === '\0test-svg-component') return `import { createElement } from 'react';
+export default function TestSvg(props) { return createElement('svg', props) }`
+          },
+        }],
         resolve: {
           alias: [{ find: /^@higgsfield-ai\/icons(\/.*)?$/, replacement: iconsShim }],
         },
