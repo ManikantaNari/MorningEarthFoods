@@ -372,3 +372,4 @@ nav{gap:1.65vw;font-weight:600}
 html:not([lang=en]) .narrative h1{font-size:min(9vw,5.1svh)}
 .stage .scene .filling{width:min(48vw,24svh)}
 }
+.previewNotice{position:fixed;bottom:0;left:0;right:0;z-index:9;background:#193d2e;color:#fff9eb;text-align:center;font:12px/1.4 Arial,sans-serif;padding:5px 10px}
